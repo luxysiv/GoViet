@@ -76,84 +76,28 @@ object KeyboardLayout {
                 longPressOptions = symbolLongPressMap[digit]
             ))
         }
-        for (letter in row1) {
-            val opts = getLongPressOptions(letter, shiftState > 0)
+        fun addLetter(letter: String) {
             keys.add(Key(
                 code = letter,
                 label = letter,
                 secondaryLabel = getSecondaryLabel(letter, shiftState > 0),
-                longPressOptions = opts,
+                longPressOptions = getLongPressOptions(letter, shiftState > 0),
                 longPressDefaultIndex = 0
             ))
         }
-        for (letter in row2) {
-            val opts = getLongPressOptions(letter, shiftState > 0)
-            keys.add(Key(
-                code = letter,
-                label = letter,
-                secondaryLabel = getSecondaryLabel(letter, shiftState > 0),
-                longPressOptions = opts,
-                longPressDefaultIndex = 0
-            ))
-        }
+
+        for (letter in row1) addLetter(letter)
+        for (letter in row2) addLetter(letter)
         for (letter in row3) {
             when (letter) {
                 "SHIFT" -> keys.add(Key(code = "SHIFT", label = "\u21E7", isFunctional = true, weight = if (isSplit) 1.25f else 1.4f))
                 "BACKSPACE" -> keys.add(Key(code = "BACKSPACE", label = "\u232B", isFunctional = true, weight = if (isSplit) 1.25f else 1.4f))
-                else -> {
-                    val opts = getLongPressOptions(letter, shiftState > 0)
-                    keys.add(Key(
-                        code = letter,
-                        label = letter,
-                        secondaryLabel = getSecondaryLabel(letter, shiftState > 0),
-                        longPressOptions = opts,
-                        longPressDefaultIndex = 0
-                    ))
-                }
+                else -> addLetter(letter)
             }
         }
 
         // Row 4 — space row
-        if (isSplit) {
-            keys.add(Key(code = "SYM", label = "?123", isFunctional = true, weight = 1.2f))
-            keys.add(Key(
-                code = ",",
-                label = ",",
-                isFunctional = true,
-                weight = 1.0f,
-                longPressOptions = symbolLongPressMap[","]
-            ))
-            keys.add(Key(code = "SPACE", label = "Space", weight = 2.8f))
-            keys.add(Key(code = "SPACE", label = "Space", weight = 2.8f))
-            keys.add(Key(
-                code = ".",
-                label = ".",
-                secondaryLabel = "\u2026",
-                isFunctional = true,
-                weight = 1.0f,
-                longPressOptions = symbolLongPressMap["."]
-            ))
-            keys.add(Key(code = "ENTER", label = "Enter", isSpecialEnter = true, isFunctional = true, weight = 1.2f))
-        } else {
-            keys.add(Key(code = "SYM", label = "?123", isFunctional = true, weight = 1.4f))
-            keys.add(Key(
-                code = ",",
-                label = ",",
-                isFunctional = true,
-                weight = 1.2f,
-                longPressOptions = symbolLongPressMap[","]
-            ))
-            keys.add(Key(code = "SPACE", label = "Space", weight = 5.5f))
-            keys.add(Key(
-                code = ".",
-                label = ".",
-                secondaryLabel = "\u2026",
-                isFunctional = true,
-                weight = 1.2f,
-                longPressOptions = symbolLongPressMap["."]
-            ))
-            keys.add(Key(code = "ENTER", label = "Enter", isSpecialEnter = true, isFunctional = true, weight = 1.4f))
-        }
+        addBottomControlRow(keys, isSplit, leftCode = "SYM", leftLabel = "?123")
     }
 
     private fun buildSymbolKeys(keys: MutableList<Key>, page: LetterPage, isSplit: Boolean = false) {
@@ -161,9 +105,9 @@ object KeyboardLayout {
 
         val row0 = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
         val row1 = if (!isPage2) {
-            listOf("@", "#", "₫", "%", "&", "-", "+", "(", ")", "/")
+            listOf("@", "#", "$", "%", "&", "-", "+", "(", ")", "/")
         } else {
-            listOf("~", "`", "|", "^", "°", "{", "}", "€", "£", "¥")
+            listOf("₫", "`", "|", "^", "°", "{", "}", "€", "£", "¥")
         }
         val row2 = if (!isPage2) {
             listOf("*", "\"", "'", ":", ";", "!", "?", "\\", "~")
@@ -188,8 +132,17 @@ object KeyboardLayout {
         keys.add(Key(code = "BACKSPACE", label = "\u232B", isFunctional = true, weight = if (isSplit) 1.25f else 1.4f))
 
         // Bottom control row
+        addBottomControlRow(keys, isSplit, leftCode = "ABC", leftLabel = "ABC")
+    }
+
+    private fun addBottomControlRow(
+        keys: MutableList<Key>,
+        isSplit: Boolean,
+        leftCode: String,
+        leftLabel: String
+    ) {
         if (isSplit) {
-            keys.add(Key(code = "ABC", label = "ABC", isFunctional = true, weight = 1.2f))
+            keys.add(Key(code = leftCode, label = leftLabel, isFunctional = true, weight = 1.2f))
             keys.add(Key(
                 code = ",",
                 label = ",",
@@ -209,7 +162,7 @@ object KeyboardLayout {
             ))
             keys.add(Key(code = "ENTER", label = "Enter", isSpecialEnter = true, isFunctional = true, weight = 1.2f))
         } else {
-            keys.add(Key(code = "ABC", label = "ABC", isFunctional = true, weight = 1.4f))
+            keys.add(Key(code = leftCode, label = leftLabel, isFunctional = true, weight = 1.4f))
             keys.add(Key(
                 code = ",",
                 label = ",",
@@ -229,6 +182,7 @@ object KeyboardLayout {
             keys.add(Key(code = "ENTER", label = "Enter", isSpecialEnter = true, isFunctional = true, weight = 1.4f))
         }
     }
+
     private fun addSymbolKey(keys: MutableList<Key>, sym: String) {
         keys.add(Key(
             code = sym,

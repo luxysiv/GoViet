@@ -133,7 +133,7 @@ open class TraditionalSettingsView @JvmOverloads constructor(
         R.string.pref_theme_dark_cap,
         R.string.pref_theme_dynamic_cap
     )
-    private val themeIcons = listOf("brightness_auto", "light_mode", "dark_mode", "palette")
+    private val themeIcons = listOf("contrast", "sun", "moon", "palette")
 
     private val paddingLevels = listOf(0, 1, 2, 3)
     private val paddingLabelsResIds = listOf(

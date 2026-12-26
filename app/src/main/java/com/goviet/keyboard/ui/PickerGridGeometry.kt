@@ -1,8 +1,6 @@
 package com.goviet.keyboard.ui
 
-import android.graphics.RectF
 import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Shared geometry definitions and calculations for all picker panels (Emoji, Symbols).
@@ -12,8 +10,6 @@ object PickerGridGeometry {
     const val COLS = 7
     const val DEFAULT_TOP_PADDING_DP = 2f
     const val DEFAULT_BOTTOM_PADDING_DP = 2f
-    const val DEFAULT_CARD_PADDING_DP = 1.5f
-    const val DEFAULT_CORNER_RADIUS_DP = 6f
 
     data class Layout(
         val cols: Int,
@@ -27,26 +23,6 @@ object PickerGridGeometry {
     ) {
         val gridWidth: Float get() = gridRight - gridLeft
         val gridHeight: Float get() = gridBottom - gridTop
-
-        fun visibleIndices(scrollOffset: Float, itemCount: Int): IntRange {
-            if (cellSize <= 0f || rowCount <= 0 || itemCount <= 0) return 0 until 0
-            val firstRow = max(0, (scrollOffset / cellSize).toInt())
-            val lastRow = min(rowCount - 1, ((gridHeight + scrollOffset) / cellSize).toInt())
-            return (firstRow * cols) until min(itemCount, (lastRow + 1) * cols)
-        }
-
-        fun cellRect(index: Int, scrollOffset: Float, cardPadding: Float, outRect: RectF) {
-            val col = index % cols
-            val row = index / cols
-            val cellLeft = gridLeft + col * cellSize
-            val cellTop = gridTop + row * cellSize - scrollOffset
-            outRect.set(
-                cellLeft + cardPadding,
-                cellTop + cardPadding,
-                cellLeft + cellSize - cardPadding,
-                cellTop + cellSize - cardPadding
-            )
-        }
 
         fun findItemIndexAt(
             x: Float,

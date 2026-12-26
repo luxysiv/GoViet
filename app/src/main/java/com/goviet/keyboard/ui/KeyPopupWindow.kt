@@ -203,10 +203,6 @@ class KeyPopupWindow(private val context: Context) {
         return idx
     }
 
-    fun trackHoverForScreenX(screenX: Float, baseIdx: Int, currentIdx: Int): Int {
-        return trackHoverForScreen(screenX, lastY + popupHeightPx / 2f, baseIdx, currentIdx)
-    }
-
     fun updateHoverIndex(index: Int) {
         if (currentMode == Mode.LONG_PRESS) {
             popupView.updateHoverIndex(index)
