@@ -59,15 +59,9 @@ class TouchTargetTest {
         return keys
     }
 
-    private inline fun <T : View> laidOut(view: T, widthDp: Float, heightDp: Float): T {
+    private inline fun <T : BaseKeyGridView> laidOut(view: T, widthDp: Float, heightDp: Float): T {
         val density = context.density
-        val widthPx = (widthDp * density).toInt()
-        val heightPx = (heightDp * density).toInt()
-        view.measure(
-            View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY)
-        )
-        view.layout(0, 0, widthPx, heightPx)
+        view.resize((widthDp * density).toInt(), (heightDp * density).toInt())
         return view
     }
 
@@ -102,7 +96,7 @@ class TouchTargetTest {
 
     @Test
     fun `no dead point within 48dp of a letter key`() {
-        val keys = laidOut(StandardLetterGridView(context), 360f, 255f).laidOutKeys()
+        val keys = laidOut(StandardLetterGridView(View(context)), 360f, 255f).laidOutKeys()
         assertTrue("expected the letter grid to have keys, got ${keys.size}", keys.size >= 30)
         assertNoDeadZoneAroundDrawnKeys(keys, "letter grid")
     }
@@ -114,7 +108,7 @@ class TouchTargetTest {
             assertEquals(it, hit(bottom, drawnCentreX(it), drawnCentreY(it)))
         }
 
-        val grid = laidOut(StandardLetterGridView(context), 360f, 255f).laidOutKeys()
+        val grid = laidOut(StandardLetterGridView(View(context)), 360f, 255f).laidOutKeys()
         grid.forEach {
             assertEquals(it, hit(grid, drawnCentreX(it), drawnCentreY(it)))
         }
@@ -180,7 +174,7 @@ class TouchTargetTest {
 
     @Test
     fun `the letter grid has no dead padding because its hit rects already tile the panel`() {
-        val keys = laidOut(StandardLetterGridView(context), 360f, 255f).laidOutKeys()
+        val keys = laidOut(StandardLetterGridView(View(context)), 360f, 255f).laidOutKeys()
         val topRow = keys.filter { it.rect.top == 0f }.sortedBy { it.rect.left }
         assertTrue(topRow.isNotEmpty())
         // Its hit rects already reach the panel edge, so the drawn 4dp margin is
@@ -201,7 +195,7 @@ class TouchTargetTest {
     @Test
     fun `symbol cells clear 48dp because the grid is seven columns`() {
         val density = context.density
-        val view = SymbolsPickerGridView(context)
+        val view = SymbolsPickerGridView(View(context))
         val symbols = PickerData.SYMBOLS_MAP[1] ?: error("tab 1 is missing")
         view.symbolsList = symbols
         laidOut(view, 360f, 255f)
@@ -219,7 +213,7 @@ class TouchTargetTest {
     @Test
     fun `emoji cells clear 48dp, and each side of a cell boundary hits its own cell`() {
         val density = context.density
-        val view = laidOut(TraditionalEmojiView(context), 360f, 255f)
+        val view = laidOut(TraditionalEmojiView(View(context)), 360f, 255f)
         view.emojisList = listOf("😀", "😃", "😄", "😁", "😆", "😅", "😂")
 
         val cell = view.colW

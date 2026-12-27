@@ -1,11 +1,10 @@
 package com.goviet.keyboard.ui
 
 import android.animation.ValueAnimator
-import android.content.Context
 import android.graphics.*
-import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.VelocityTracker
+import android.view.View
 import android.view.ViewConfiguration
 import android.view.animation.DecelerateInterpolator
 import android.widget.OverScroller
@@ -14,11 +13,7 @@ import com.goviet.core.density
 import com.goviet.keyboard.util.IconDrawer
 import com.goviet.R
 
-open class TraditionalSettingsView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
-) : BaseKeyGridView(context, attrs, defStyleAttr) {
+open class TraditionalSettingsView(host: View) : BaseKeyGridView(host) {
 
     // Settings state
     var macroEnabled: Boolean = false
@@ -280,8 +275,7 @@ open class TraditionalSettingsView @JvmOverloads constructor(
         paddingButtonRects[3].set(padding + subColW + itemSpacing, mainTop + subRowH + itemSpacing, padding + subColW * 2 + itemSpacing, mainTop + subRowH * 2 + itemSpacing)
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
+    override fun onSizeChanged(w: Int, h: Int) {
         calculateLayout()
     }
 
@@ -343,9 +337,7 @@ open class TraditionalSettingsView @JvmOverloads constructor(
         canvas.drawText(letter, rect.centerX(), baseline, keycapTextPaint)
     }
 
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-
+    override fun draw(canvas: Canvas) {
         val headerHeight = 32f * density
         val mainTop = padding + headerHeight
         val alpha = (transitionProgress * 255).toInt().coerceIn(0, 255)
@@ -664,7 +656,7 @@ open class TraditionalSettingsView @JvmOverloads constructor(
         }
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
+    override fun onTouch(event: MotionEvent): Boolean {
         if (velocityTracker == null) {
             velocityTracker = VelocityTracker.obtain()
         }
@@ -823,5 +815,11 @@ open class TraditionalSettingsView @JvmOverloads constructor(
             }
         }
         return true
+    }
+
+    override fun onDetached() {
+        transitionAnimator?.cancel()
+        velocityTracker?.recycle()
+        velocityTracker = null
     }
 }

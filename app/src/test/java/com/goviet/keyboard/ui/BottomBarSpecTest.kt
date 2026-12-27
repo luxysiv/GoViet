@@ -191,14 +191,12 @@ class BottomBarSpecTest {
         assertEquals(5, BottomBarSpec.ROW_COUNT)
         assertEquals(
             9.3f,
-            BottomBarSpec.ABC + BottomBarSpec.COMMA + BottomBarSpec.SWITCH +
-                BottomBarSpec.SPACE + BottomBarSpec.BACKSPACE + BottomBarSpec.ENTER,
+            BottomBarSpec.forSymbols("⏎").buildKeys().sumOf { it.weight.toDouble() }.toFloat(),
             0.0001f
         )
         assertEquals(
             10.7f,
-            BottomBarSpec.ABC_5KEY + BottomBarSpec.SWITCH_5KEY +
-                BottomBarSpec.SPACE_5KEY + BottomBarSpec.BACKSPACE_5KEY + BottomBarSpec.ENTER_5KEY,
+            BottomBarSpec.forEmoji("⏎").buildKeys().sumOf { it.weight.toDouble() }.toFloat(),
             0.0001f
         )
     }

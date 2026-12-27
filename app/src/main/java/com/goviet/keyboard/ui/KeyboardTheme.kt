@@ -12,7 +12,9 @@ data class KeyboardTheme(
     val functionalKeyBgColor: Int,
     val functionalKeyPressedBgColor: Int,
     val activeAccentColor: Int,
-    val isDark: Boolean
+    val isDark: Boolean,
+    val editPadBgColor: Int = 0xFFF3F4F6.toInt(),
+    val errorColor: Int = 0xFFB00020.toInt()
 ) {
     companion object {
         fun resolve(context: Context, isDark: Boolean, themeMode: String): ResolvedTheme {
@@ -50,7 +52,9 @@ data class KeyboardTheme(
                 functionalKeyBgColor = functionalKeyBgColor,
                 functionalKeyPressedBgColor = functionalKeyPressedBgColor,
                 activeAccentColor = accentColor,
-                isDark = isDark
+                isDark = isDark,
+                editPadBgColor = context.getColor(if (isDark) R.color.editpad_bg_dark else R.color.editpad_bg_light),
+                errorColor = context.getColor(if (isDark) R.color.editpad_error_dark else R.color.editpad_error_light)
             )
 
             return ResolvedTheme(theme, backgroundColor, headerBg)

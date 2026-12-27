@@ -1,12 +1,9 @@
 package com.goviet.keyboard.ui
 
-import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
-import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.widget.OverScroller
@@ -15,18 +12,14 @@ import kotlin.math.min
 
 import com.goviet.core.density
 
-class TraditionalEmojiView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
-) : BaseKeyGridView(context, attrs, defStyleAttr) {
+class TraditionalEmojiView(host: View) : BaseKeyGridView(host) {
     /**
      * The emoji and the control row, as nodes for a screen reader.
      *
      * The panel is one rectangle to a screen reader otherwise, and the emoji
      * are the whole point of the panel.
      */
-    private val accessibility = KeyGridTouchHelper(this) { accessibilityCells() }
+    private val accessibility = KeyGridTouchHelper(host) { accessibilityCells() }
 
 
 
@@ -40,7 +33,7 @@ class TraditionalEmojiView @JvmOverloads constructor(
                 // A new tab is a different set of keys, and a screen reader
                 // still holding the old nodes would read out emoji this tab
                 // does not have.
-                accessibility.invalidateRoot()
+                invalidateAccessibility()
             }
             invalidate()
         }
@@ -129,7 +122,7 @@ class TraditionalEmojiView @JvmOverloads constructor(
             min(emojisList.size, pastLastRow.coerceAtMost(emojiRowCount) * EMOJI_COLS)
     }
 
-    internal fun accessibilityCells(): List<KeyGridCell> {
+    internal override fun accessibilityCells(): List<KeyGridCell> {
         if (width <= 0 || height <= 0 || colW <= 0f) return emptyList()
         val cells = mutableListOf<KeyGridCell>()
         val inset = 2f * density
@@ -166,15 +159,17 @@ class TraditionalEmojiView @JvmOverloads constructor(
 
     /** Forwards a screen reader's hover to the emoji and the control row. */
     override fun dispatchHoverEvent(event: MotionEvent): Boolean =
-        accessibility.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+        accessibility.dispatchHoverEvent(event)
 
-    override fun performClick(): Boolean {
-        super.performClick()
-        return true
+    override fun attachAccessibility() {
+        accessibility.attach()
+    }
+
+    override fun invalidateAccessibility() {
+        accessibility.invalidateRoot()
     }
 
     init {
-        accessibility.attach()
         calculateLayout()
     }
 
@@ -225,7 +220,7 @@ class TraditionalEmojiView @JvmOverloads constructor(
         scrollOffset = scrollOffset.coerceIn(0f, maxScroll)
         // The cells moved, so the nodes describing them are out of date: a
         // screen reader would send its finger to where an emoji used to be.
-        if (before != scrollOffset) accessibility.invalidateRoot()
+        if (before != scrollOffset) invalidateAccessibility()
     }
 
     /**
@@ -264,24 +259,20 @@ class TraditionalEmojiView @JvmOverloads constructor(
         return layout.findItemIndexAt(x, y, scrollOffset, emojisList.size, KeyGeometry.minTouchPx(density))
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
+    override fun onSizeChanged(w: Int, h: Int) {
         calculateLayout()
     }
 
     override fun computeScroll() {
         if (scroller.computeScrollOffset()) {
             scrollOffset = scroller.currY.toFloat()
-            accessibility.invalidateRoot()
+            invalidateAccessibility()
             clampScrollOffset()
             postInvalidateOnAnimation()
         }
     }
 
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        canvas.drawColor(panelBgColor)
-
+    override fun draw(canvas: Canvas) {
         // 1. Draw Emojis (Clipped to the emoji area and scrolled)
         canvas.save()
         canvas.clipRect(0f, 0f, width.toFloat(), emojiAreaBottom)
@@ -411,7 +402,7 @@ class TraditionalEmojiView @JvmOverloads constructor(
         }
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
+    override fun onTouch(event: MotionEvent): Boolean {
         if (velocityTracker == null) {
             velocityTracker = android.view.VelocityTracker.obtain()
         }
@@ -525,6 +516,12 @@ class TraditionalEmojiView @JvmOverloads constructor(
             }
         }
         return true
+    }
+
+    override fun onDetached() {
+        velocityTracker?.recycle()
+        velocityTracker = null
+        scroller.forceFinished(true)
     }
 
     private companion object {

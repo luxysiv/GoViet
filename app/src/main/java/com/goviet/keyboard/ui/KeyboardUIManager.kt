@@ -48,16 +48,7 @@ class KeyboardUIManager(private val service: VietnameseInputMethodService) {
 
         val krv = KeyboardRootView(
             context = service,
-            service = service,
-            onKeyPress = { key ->
-                if (key == "LEFT_MOVE") {
-                    service.handleEditAction("LEFT")
-                } else if (key == "RIGHT_MOVE") {
-                    service.handleEditAction("RIGHT")
-                } else {
-                    service.handleKeyPress(key)
-                }
-            }
+            service = service
         ).apply {
             layoutParams = android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT,

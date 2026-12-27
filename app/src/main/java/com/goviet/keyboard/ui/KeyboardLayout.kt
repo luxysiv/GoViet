@@ -103,21 +103,10 @@ object KeyboardLayout {
     private fun buildSymbolKeys(keys: MutableList<Key>, page: LetterPage, isSplit: Boolean = false) {
         val isPage2 = page == LetterPage.SYMBOLS_2
 
-        val row0 = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
-        val row1 = if (!isPage2) {
-            listOf("@", "#", "$", "%", "&", "-", "+", "(", ")", "/")
+        val (row0, row1, row2, row3) = if (!isPage2) {
+            PickerCatalog.SYMBOL_PAGE_1_ROWS
         } else {
-            listOf("₫", "`", "|", "^", "°", "{", "}", "€", "£", "¥")
-        }
-        val row2 = if (!isPage2) {
-            listOf("*", "\"", "'", ":", ";", "!", "?", "\\", "~")
-        } else {
-            listOf("±", "−", "×", "÷", "=", "≠", "≈", "≤", "≥")
-        }
-        val row3 = if (!isPage2) {
-            listOf("_", "=", "<", ">", "[", "]", "^")
-        } else {
-            listOf("∞", "√", "π", "•", "…", "©", "®")
+            PickerCatalog.SYMBOL_PAGE_2_ROWS
         }
 
         for (sym in row0) addSymbolKey(keys, sym)

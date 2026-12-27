@@ -37,5 +37,5 @@ sealed interface PanelState {
 
     /** Panels reached from the drawer, which show a back arrow instead of the toolbar toggle. */
     val isDrawerPanel: Boolean
-        get() = this == Tpad || this == Clipboard || this == EditPad || this == Settings
+        get() = slot.isDrawer
 }

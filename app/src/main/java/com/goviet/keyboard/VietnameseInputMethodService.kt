@@ -7,10 +7,10 @@ import com.goviet.keyboard.clipboard.ClipboardCoordinator
 import com.goviet.keyboard.clipboard.ClipboardDatabase
 import com.goviet.keyboard.clipboard.ClipboardRepository
 import com.goviet.keyboard.clipboard.ClipboardEntity
+import com.goviet.keyboard.ui.KeyboardController
+import com.goviet.keyboard.ui.KeyboardIntent
 import com.goviet.keyboard.ui.KeyboardUIManager
-import com.goviet.keyboard.ui.PanelState
 import com.goviet.core.AppPreferences
-import android.util.Log
 import android.content.Intent
 import android.inputmethodservice.InputMethodService
 import android.view.View
@@ -53,6 +53,7 @@ class VietnameseInputMethodService : InputMethodService(), LifecycleOwner, ViewM
     lateinit var inputProcessor: ImeInputConnectionController
     lateinit var clipboardCoordinator: ClipboardCoordinator
     lateinit var keyboardUIManager: KeyboardUIManager
+    lateinit var keyboardController: KeyboardController
 
     var lastCommittedWord: String? = null
 
@@ -60,7 +61,6 @@ class VietnameseInputMethodService : InputMethodService(), LifecycleOwner, ViewM
     val _languageMode = MutableStateFlow("VIE") // "VIE" or "ENG"
     val shiftController = com.goviet.keyboard.engine.ShiftStateController()
     val _shiftState: StateFlow<Int> get() = shiftController.state
-    val _panelState = MutableStateFlow<PanelState>(PanelState.Letters)
     val _clipboardItems = MutableStateFlow<List<ClipboardEntity>>(emptyList())
     val _navigationBarHeight = MutableStateFlow(0)
     val _recentEmojis = MutableStateFlow<List<String>>(emptyList())
@@ -103,6 +103,14 @@ class VietnameseInputMethodService : InputMethodService(), LifecycleOwner, ViewM
         // Instantiate specialized engine delegators
         inputProcessor = ImeInputConnectionController(this, inputEngine)
         keyboardUIManager = KeyboardUIManager(this)
+        keyboardController = KeyboardController(this) { key ->
+            when (key) {
+                "LEFT_MOVE" -> handleEditAction("LEFT")
+                "RIGHT_MOVE" -> handleEditAction("RIGHT")
+                else -> handleKeyPress(key)
+            }
+        }
+        keyboardController.refreshSettings()
 
         super.onCreate()
         window?.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
@@ -164,7 +172,6 @@ class VietnameseInputMethodService : InputMethodService(), LifecycleOwner, ViewM
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         val packageName = info?.packageName ?: "unknown"
         val fieldId = info?.fieldId ?: 0
-        val inputType = info?.inputType ?: 0
         super.onStartInputView(info, restarting)
 
         inputProcessor.updateTypingMode(info)
@@ -194,22 +201,11 @@ class VietnameseInputMethodService : InputMethodService(), LifecycleOwner, ViewM
         }
         inputEngine.loadPreferences(this)
         inputEngine.reloadMacroStore(this)
-        keyboardRootView?.render()
-        
         inputProcessor.clearState()
 
-        // Auto-switch to TPAD mode if input is numeric, or the field names
-        // itself a one-time code. Both answers used to be worked out twice, in
-        // here and in the root view, and they could disagree about one field.
-        val isNumeric = EditorFieldIntent.isNumericInput(inputType)
-        val isOneTimeCode = EditorFieldIntent.isOneTimeCode(info?.hintText, info?.fieldName) ||
-            EditorFieldIntent.isNumericPassword(inputType)
-
-        if (isNumeric || isOneTimeCode) {
-            _panelState.value = PanelState.Tpad
-        } else {
-            _panelState.value = PanelState.Letters
-        }
+        keyboardController.onEditorInfoChanged(info)
+        keyboardController.refreshSettings()
+        keyboardRootView?.render()
 
         evaluateAutoShift()
     }
@@ -379,7 +375,7 @@ class VietnameseInputMethodService : InputMethodService(), LifecycleOwner, ViewM
         super.onFinishInputView(finishingInput)
         
         inputProcessor.clearState()
-        _panelState.value = PanelState.Letters
+        keyboardController.dispatch(KeyboardIntent.BackToLetters)
         keyboardRootView?.handleSettingsReset()
     }
 

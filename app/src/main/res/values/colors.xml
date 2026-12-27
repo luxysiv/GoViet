@@ -13,6 +13,8 @@
     <color name="keyboard_key_pressed_bg_light">#CBD5E1</color>
     <color name="keyboard_functional_key_bg_light">#E2E8F0</color>
     <color name="keyboard_functional_key_pressed_bg_light">#475569</color>
+    <color name="editpad_bg_light">#F3F4F6</color>
+    <color name="editpad_error_light">#B00020</color>
 
     <!-- Dark Mode Theme -->
     <color name="keyboard_bg_dark">#0F172A</color>
@@ -23,6 +25,8 @@
     <color name="keyboard_key_pressed_bg_dark">#334155</color>
     <color name="keyboard_functional_key_bg_dark">#0F172A</color>
     <color name="keyboard_functional_key_pressed_bg_dark">#94A3B8</color>
+    <color name="editpad_bg_dark">#1E2431</color>
+    <color name="editpad_error_dark">#CF6679</color>
 
     <!-- Unified Brand Palette based on physical keyboard button colors -->
     <!-- Brand Primary (Navy Slate/Cool Gray) -->

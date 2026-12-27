@@ -35,15 +35,9 @@ class SymbolsPickerGridReachabilityTest {
     private fun dp(value: Float): Int = (value * context.density).toInt()
 
     private fun grid(symbols: List<String>, widthDp: Float, heightDp: Float): SymbolsPickerGridView {
-        val view = SymbolsPickerGridView(context)
-        val widthPx = dp(widthDp)
-        val heightPx = dp(heightDp)
+        val view = SymbolsPickerGridView(View(context))
         view.symbolsList = symbols
-        view.measure(
-            View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY)
-        )
-        view.layout(0, 0, widthPx, heightPx)
+        view.resize(dp(widthDp), dp(heightDp))
         return view
     }
 

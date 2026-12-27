@@ -5,16 +5,21 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
-import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
 import com.goviet.core.AppPreferences
 import com.goviet.core.density
 
-abstract class BaseKeyGridView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr) {
+/**
+ * Base of every panel drawn on [KeyboardCanvasView].
+ *
+ * A panel used to be its own `View`, so the keyboard carried seven Views whose
+ * theme setters, layout passes, animations and accessibility delegates all had
+ * to be kept in sync by [KeyboardRootView]. Now there is exactly one canvas
+ * View; each panel is a scene that draws and hit-tests itself on that canvas,
+ * and the host supplies [context], [density], size and invalidation.
+ */
+abstract class BaseKeyGridView(val host: View) {
 
     // Theme and style properties
     open var isDark: Boolean = false
@@ -113,8 +118,15 @@ abstract class BaseKeyGridView @JvmOverloads constructor(
     // changed color. Property logic (e.g. keyStyle -> showKeyBorders) still runs.
     private var suppressThemeInvalidate = false
 
+    val context: Context get() = host.context
     protected val density get() = context.density
     protected val keyCornerRadius get() = 10f * density
+
+    /** Current size of the host canvas, in pixels. */
+    var width: Int = 0
+        private set
+    var height: Int = 0
+        private set
 
     protected val boldTypeface: Typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     protected val normalTypeface: Typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
@@ -131,6 +143,29 @@ abstract class BaseKeyGridView @JvmOverloads constructor(
         keyStyle = AppPreferences.getKeyStyle()
         showKeyBorders = (keyStyle == 0)
     }
+
+    fun invalidate() = host.invalidate()
+    fun postInvalidateOnAnimation() = host.postInvalidateOnAnimation()
+
+    /** Notifies the host canvas that its size changed. */
+    fun resize(w: Int, h: Int) {
+        if (width == w && height == h) return
+        width = w
+        height = h
+        onSizeChanged(w, h)
+    }
+
+    open fun onSizeChanged(w: Int, h: Int) {}
+    open fun draw(canvas: Canvas) {}
+    open fun onTouch(event: MotionEvent): Boolean = false
+    open fun computeScroll() {}
+    open fun onDetached() {}
+    open fun dispatchHoverEvent(event: MotionEvent): Boolean = false
+    internal open fun accessibilityCells(): List<KeyGridCell> = emptyList()
+
+    /** Attaches this scene's accessibility delegate when the panel becomes active. */
+    open fun attachAccessibility() {}
+    open fun invalidateAccessibility() {}
 
     open fun updateTheme(theme: KeyboardTheme) {
         val latestStyle = AppPreferences.getKeyStyle()

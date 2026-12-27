@@ -863,7 +863,8 @@ class ImeInputConnectionController(
                         applyKeyToComposingBuffer(actualKey[0], ic)
 
                         val casedDisplay = if (inputEngine.composeAsVietnamese) {
-                            inputEngine.toDisplayString()
+                            inputEngine.toDisplayBuffer(displayBuf)
+                            VietnameseUnicode.applyCasingFromRaw(displayBuf, inputEngine.composingRaw())
                         } else {
                             compileRawDisplay()
                         }

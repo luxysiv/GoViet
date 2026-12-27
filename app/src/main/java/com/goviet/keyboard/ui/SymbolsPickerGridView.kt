@@ -1,12 +1,10 @@
 package com.goviet.keyboard.ui
 
-import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.RectF
-import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.VelocityTracker
+import android.view.View
 import android.view.ViewConfiguration
 import android.widget.OverScroller
 import com.goviet.keyboard.VietnameseInputMethodService
@@ -14,11 +12,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-class SymbolsPickerGridView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
-) : BaseKeyGridView(context, attrs, defStyleAttr) {
+class SymbolsPickerGridView(host: View) : BaseKeyGridView(host) {
 
     // Inputs/setters
     /**
@@ -28,7 +22,7 @@ class SymbolsPickerGridView @JvmOverloads constructor(
      * this is asked for fresh on every call and [invalidateRoot] is called
      * whenever the grid moves.
      */
-    private val accessibility = KeyGridTouchHelper(this) { accessibilityCells() }
+    private val accessibility = KeyGridTouchHelper(host) { accessibilityCells() }
 
     var service: VietnameseInputMethodService? = null
     var activeTab: Int = 0
@@ -55,7 +49,7 @@ class SymbolsPickerGridView @JvmOverloads constructor(
                 // Different symbols are different keys, not the same keys
                 // somewhere else: a screen reader still holding the old nodes
                 // would read out symbols this tab does not have.
-                accessibility.invalidateRoot()
+                invalidateAccessibility()
             }
             invalidate()
         }
@@ -162,7 +156,7 @@ class SymbolsPickerGridView @JvmOverloads constructor(
         return (firstRow * cols) until min(symbolsList.size, (lastRow + 1) * cols)
     }
 
-    internal fun accessibilityCells(): List<KeyGridCell> {
+    internal override fun accessibilityCells(): List<KeyGridCell> {
         if (width <= 0 || height <= 0 || cellSize <= 0f) return emptyList()
         val cells = mutableListOf<KeyGridCell>()
         val cardPadding = 1.5f * density
@@ -199,15 +193,17 @@ class SymbolsPickerGridView @JvmOverloads constructor(
 
     /** Forwards a screen reader's hover to the symbols and the control row. */
     override fun dispatchHoverEvent(event: MotionEvent): Boolean =
-        accessibility.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+        accessibility.dispatchHoverEvent(event)
 
-    override fun performClick(): Boolean {
-        super.performClick()
-        return true
+    override fun attachAccessibility() {
+        accessibility.attach()
+    }
+
+    override fun invalidateAccessibility() {
+        accessibility.invalidateRoot()
     }
 
     init {
-        accessibility.attach()
         setupBottomKeys()
     }
 
@@ -218,8 +214,7 @@ class SymbolsPickerGridView @JvmOverloads constructor(
         bottomKeys.addAll(BottomBarSpec.forSymbols(enterLabel = enterLabel).buildKeys())
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
+    override fun onSizeChanged(w: Int, h: Int) {
         calculateKeyCoordinates(w, h)
         scrollToTop()
     }
@@ -245,7 +240,7 @@ class SymbolsPickerGridView @JvmOverloads constructor(
         }
         // The cells moved, so the nodes describing them are out of date: a
         // screen reader would send its finger to where a symbol used to be.
-        if (before != scrollOffset) accessibility.invalidateRoot()
+        if (before != scrollOffset) invalidateAccessibility()
     }
 
     private fun calculateKeyCoordinates(width: Int, height: Int) {
@@ -328,9 +323,7 @@ class SymbolsPickerGridView @JvmOverloads constructor(
     private fun findBottomKeyByCoordinates(x: Float, y: Float): Key? =
         findKeyAt(bottomKeys, x, y, KeyGeometry.minTouchPx(density))
 
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-
+    override fun draw(canvas: Canvas) {
         // 1. Symbol grid. The list scrolls, so the panel shows whatever the
         // header tab holds instead of a fixed 24 cells with the tail cut off.
         val clipTop = gridTop
@@ -428,7 +421,7 @@ class SymbolsPickerGridView @JvmOverloads constructor(
         }
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
+    override fun onTouch(event: MotionEvent): Boolean {
         val action = event.actionMasked
         val x = event.x
         val y = event.y
@@ -480,7 +473,7 @@ class SymbolsPickerGridView @JvmOverloads constructor(
 
                 if (isTouchInGrid && isVerticalScroll) {
                     scrollOffset = (scrollOffset - (y - lastTouchY)).coerceIn(0f, maxScrollOffset)
-                    accessibility.invalidateRoot()
+                    invalidateAccessibility()
                     lastTouchY = y
                     invalidate()
                 }
@@ -566,14 +559,13 @@ class SymbolsPickerGridView @JvmOverloads constructor(
     override fun computeScroll() {
         if (scroller.computeScrollOffset()) {
             scrollOffset = scroller.currY.toFloat()
-            accessibility.invalidateRoot()
+            invalidateAccessibility()
             clampScrollOffset()
             postInvalidateOnAnimation()
         }
     }
 
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
+    override fun onDetached() {
         backspaceRepeatHandler.stop()
         velocityTracker?.recycle()
         velocityTracker = null

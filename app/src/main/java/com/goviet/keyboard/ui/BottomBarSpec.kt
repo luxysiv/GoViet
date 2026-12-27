@@ -3,10 +3,9 @@ package com.goviet.keyboard.ui
 /**
  * The bottom row of the full-width panels.
  *
- * Emoji and symbols share a 5-key bottom bar layout matching QWERTY and Symbol keyboards:
- * [ABC] [Switch: ?123 or 🙂] [Space / Language] [⌫] [↵]
- *
- * Space bar has weight 5.5f (out of 10.7f), exactly matching QWERTY and Symbol layouts.
+ * Emoji uses a 5-key row; the symbol picker keeps its 6-key row with a comma.
+ * Both are described by one ordered slot list so their weights and key codes
+ * cannot drift apart.
  */
 data class BottomBarSpec(
     val switchKeyCode: String,
@@ -14,23 +13,31 @@ data class BottomBarSpec(
     val enterLabel: String,
     val hasComma: Boolean = false
 ) {
-    fun buildKeys(): List<Key> = if (hasComma) {
-        listOf(
-            Key(code = "ABC", label = "ABC", weight = ABC, isFunctional = true),
-            Key(code = COMMA_CODE, label = ",", weight = COMMA),
-            Key(code = switchKeyCode, label = switchKeyLabel, weight = SWITCH, isFunctional = true),
-            Key(code = "SPACE", label = "", weight = SPACE),
-            Key(code = "BACKSPACE", label = BACKSPACE_GLYPH, weight = BACKSPACE, isFunctional = true),
-            Key(code = "ENTER", label = enterLabel, weight = ENTER, isSpecialEnter = true)
+    private data class Slot(
+        val code: String,
+        val label: String,
+        val weight: Float,
+        val isFunctional: Boolean = false,
+        val isSpecialEnter: Boolean = false
+    )
+
+    fun buildKeys(): List<Key> = buildList {
+        fun addSlot(slot: Slot) = add(
+            Key(
+                code = slot.code,
+                label = slot.label,
+                weight = slot.weight,
+                isFunctional = slot.isFunctional,
+                isSpecialEnter = slot.isSpecialEnter
+            )
         )
-    } else {
-        listOf(
-            Key(code = "ABC", label = "ABC", weight = ABC_5KEY, isFunctional = true),
-            Key(code = switchKeyCode, label = switchKeyLabel, weight = SWITCH_5KEY, isFunctional = true),
-            Key(code = "SPACE", label = "", weight = SPACE_5KEY),
-            Key(code = "BACKSPACE", label = BACKSPACE_GLYPH, weight = BACKSPACE_5KEY, isFunctional = true),
-            Key(code = "ENTER", label = enterLabel, weight = ENTER_5KEY, isSpecialEnter = true)
-        )
+
+        addSlot(Slot("ABC", "ABC", if (hasComma) 1.3f else 1.4f, isFunctional = true))
+        if (hasComma) addSlot(Slot(COMMA_CODE, ",", 1.0f))
+        addSlot(Slot(switchKeyCode, switchKeyLabel, if (hasComma) 1.1f else 1.2f, isFunctional = true))
+        addSlot(Slot("SPACE", "", if (hasComma) 3.4f else 5.5f))
+        addSlot(Slot("BACKSPACE", BACKSPACE_GLYPH, 1.2f, isFunctional = true))
+        addSlot(Slot("ENTER", enterLabel, if (hasComma) 1.3f else 1.4f, isSpecialEnter = true))
     }
 
     /**
@@ -73,28 +80,10 @@ data class BottomBarSpec(
 
     companion object {
         const val COMMA_CODE = ","
-
         const val ROW_COUNT = 5
-
-        // Legacy 6-key weights
-        const val ABC = 1.3f
-        const val COMMA = 1.0f
-        const val SWITCH = 1.1f
-        const val SPACE = 3.4f
-        const val BACKSPACE = 1.2f
-        const val ENTER = 1.3f
-
-        // 5-key uniform weights matching QWERTY and Symbol keyboard bottom row
-        // (1.4f + 1.2f + 5.5f + 1.2f + 1.4f = 10.7f)
-        const val ABC_5KEY = 1.4f
-        const val SWITCH_5KEY = 1.2f
-        const val SPACE_5KEY = 5.5f
-        const val BACKSPACE_5KEY = 1.2f
-        const val ENTER_5KEY = 1.4f
-
         const val BACKSPACE_GLYPH = "⌫"
 
-        /** Emoji panel: [ABC] [?123] [Space] [⌫] [↵] — comma removed, ?123 switch, 5.5f space bar */
+        /** Emoji panel: [ABC] [?123] [Space] [⌫] [↵] */
         fun forEmoji(enterLabel: String) = BottomBarSpec(
             switchKeyCode = "SYM",
             switchKeyLabel = "?123",

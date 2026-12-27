@@ -47,17 +47,11 @@ class TraditionalTpadViewTest {
         widthDp: Float = 360f,
         heightDp: Float = 255f
     ): TraditionalTpadView {
-        val view = TraditionalTpadView(context)
-        val widthPx = dp(widthDp)
-        val heightPx = dp(heightDp)
+        val view = TraditionalTpadView(View(context))
         view.currentEditorInputType = inputType
         view.currentInputType = inputType
         view.isOtpField = isOtp
-        view.measure(
-            View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY)
-        )
-        view.layout(0, 0, widthPx, heightPx)
+        view.resize(dp(widthDp), dp(heightDp))
         return view
     }
 

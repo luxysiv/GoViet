@@ -1,21 +1,16 @@
 package com.goviet.keyboard.ui
 
-import android.content.Context
 import android.graphics.Canvas
 import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
-import android.util.AttributeSet
 import android.view.MotionEvent
+import android.view.View
 import com.goviet.R
 import com.goviet.core.density
 import com.goviet.keyboard.EditorFieldIntent
 
-class TraditionalTpadView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
-) : BaseKeyGridView(context, attrs, defStyleAttr) {
+class TraditionalTpadView(host: View) : BaseKeyGridView(host) {
 
     // Properties
     var currentEditorInputType: Int = 0
@@ -81,7 +76,7 @@ class TraditionalTpadView @JvmOverloads constructor(
             if (opts != null && opts.isNotEmpty()) {
                 isLongPressed = true
                 activePopupOptionIndex = key.longPressDefaultIndex
-                keyPopup.showLongPress(this, opts, activePopupOptionIndex, isDark, currentTheme, key.rect)
+                keyPopup.showLongPress(host, opts, activePopupOptionIndex, isDark, currentTheme, key.rect)
                 invalidate()
             }
         }
@@ -91,11 +86,18 @@ class TraditionalTpadView @JvmOverloads constructor(
      * The keys as nodes for a screen reader, which otherwise sees one empty
      * rectangle for the whole pad and cannot reach a single digit.
      */
-    private val accessibility = KeyGridTouchHelper(this) { accessibilityCells() }
+    private val accessibility = KeyGridTouchHelper(host) { accessibilityCells() }
 
     init {
         setupKeys()
+    }
+
+    override fun attachAccessibility() {
         accessibility.attach()
+    }
+
+    override fun invalidateAccessibility() {
+        accessibility.invalidateRoot()
     }
 
     /**
@@ -108,7 +110,7 @@ class TraditionalTpadView @JvmOverloads constructor(
      * backwards arrow says "backspace" in some voices and nothing at all in
      * others.
      */
-    internal fun accessibilityCells(): List<KeyGridCell> {
+    internal override fun accessibilityCells(): List<KeyGridCell> {
         if (width <= 0 || height <= 0) return emptyList()
         return keysList.map { key ->
             KeyGridCell(
@@ -128,15 +130,9 @@ class TraditionalTpadView @JvmOverloads constructor(
      * something it has to guess the position of by touch.
      */
     override fun dispatchHoverEvent(event: MotionEvent): Boolean =
-        accessibility.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+        accessibility.dispatchHoverEvent(event)
 
-    override fun performClick(): Boolean {
-        super.performClick()
-        return true
-    }
-
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
+    override fun onSizeChanged(w: Int, h: Int) {
         calculateLayout()
     }
 
@@ -185,7 +181,7 @@ class TraditionalTpadView @JvmOverloads constructor(
         // The keys are in new places, and a node that still describes the old
         // rectangle is a node a screen reader will send a finger to the wrong
         // key from.
-        accessibility.invalidateRoot()
+        invalidateAccessibility()
     }
 
     /**
@@ -293,10 +289,7 @@ class TraditionalTpadView @JvmOverloads constructor(
     private fun findKeyByCoordinates(x: Float, y: Float): Key? =
         findKeyAt(keysList, x, y, KeyGeometry.minTouchPx(density))
 
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        canvas.drawColor(panelBgColor)
-
+    override fun draw(canvas: Canvas) {
         for (key in keysList) {
             computeScaledRect(
                 cx = key.visualRect.centerX(),
@@ -322,7 +315,7 @@ class TraditionalTpadView @JvmOverloads constructor(
         }
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
+    override fun onTouch(event: MotionEvent): Boolean {
         val action = event.actionMasked
         val x = event.x
         val y = event.y
@@ -351,7 +344,7 @@ class TraditionalTpadView @JvmOverloads constructor(
                     if (isLongPressed) {
                         val options = trackedKey.longPressOptions
                         if (options != null && options.isNotEmpty()) {
-                            getLocationInWindow(locationBuf)
+                            host.getLocationInWindow(locationBuf)
                             val screenX = locationBuf[0] + x
                             val screenY = locationBuf[1] + y
                             activePopupOptionIndex = keyPopup.trackHoverForScreen(
@@ -436,8 +429,7 @@ class TraditionalTpadView @JvmOverloads constructor(
         return true
     }
 
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
+    override fun onDetached() {
         backspaceRepeatHandler.stop()
         longPressHandler.removeCallbacksAndMessages(null)
     }

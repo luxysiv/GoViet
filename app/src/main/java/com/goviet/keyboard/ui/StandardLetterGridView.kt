@@ -1,17 +1,12 @@
 package com.goviet.keyboard.ui
 
-import android.content.Context
 import android.graphics.Canvas
-import android.util.AttributeSet
 import android.view.MotionEvent
+import android.view.View
 import com.goviet.core.density
 import com.goviet.core.AppPreferences
 
-class StandardLetterGridView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
-) : BaseKeyGridView(context, attrs, defStyleAttr) {
+class StandardLetterGridView(host: View) : BaseKeyGridView(host) {
 
     /**
      * Which page of this grid is showing. Derived from [PanelState] by the
@@ -111,7 +106,7 @@ class StandardLetterGridView @JvmOverloads constructor(
     private val verticalSpacing = 7.0f * density
 
     init {
-        touchHandler.attachView(this)
+        touchHandler.attachView(host)
         rebuildKeys()
     }
 
@@ -143,8 +138,7 @@ class StandardLetterGridView @JvmOverloads constructor(
 
     // ── Layout ──────────────────────────────────────────────────────────────
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
+    override fun onSizeChanged(w: Int, h: Int) {
         calculateKeyCoordinates(w, h)
     }
 
@@ -376,8 +370,7 @@ class StandardLetterGridView @JvmOverloads constructor(
 
     // ── Drawing ─────────────────────────────────────────────────────────────
 
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
+    override fun draw(canvas: Canvas) {
         if (isLandscape && landscapeMode == AppPreferences.LANDSCAPE_SPLIT) {
             drawSplitCenterIndicator(canvas, width.toFloat(), height.toFloat())
         }
@@ -450,12 +443,11 @@ class StandardLetterGridView @JvmOverloads constructor(
 
     // ── Touch ───────────────────────────────────────────────────────────────
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
+    override fun onTouch(event: MotionEvent): Boolean {
         return touchHandler.handleMotionEvent(event)
     }
 
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
+    override fun onDetached() {
         touchHandler.cleanup()
     }
 }

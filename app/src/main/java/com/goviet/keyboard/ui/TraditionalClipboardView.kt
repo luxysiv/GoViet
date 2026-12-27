@@ -1,15 +1,12 @@
 package com.goviet.keyboard.ui
 
 import com.goviet.keyboard.clipboard.ClipboardEntity
-import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
-import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import com.goviet.core.AppPreferences
@@ -19,11 +16,7 @@ import kotlin.math.max
 import com.goviet.R
 import com.goviet.keyboard.util.IconDrawer
 
-class TraditionalClipboardView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
-) : BaseKeyGridView(context, attrs, defStyleAttr) {
+class TraditionalClipboardView(host: View) : BaseKeyGridView(host) {
 
     // Properties
     var items: List<ClipboardEntity> = emptyList()
@@ -355,8 +348,7 @@ class TraditionalClipboardView @JvmOverloads constructor(
         clampScrollOffset()
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
+    override fun onSizeChanged(w: Int, h: Int) {
         calculateLayout()
     }
 
@@ -368,13 +360,8 @@ class TraditionalClipboardView @JvmOverloads constructor(
         }
     }
 
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-
-        // 1. Background Fill
-        canvas.drawColor(panelBgColor)
-
-        // 3. Draw Content (clipped and translated)
+    override fun draw(canvas: Canvas) {
+        // Draw Content (clipped and translated)
         val contentTop = headerHeight
         canvas.save()
         canvas.clipRect(0f, contentTop, width.toFloat(), height.toFloat())
@@ -567,7 +554,7 @@ class TraditionalClipboardView @JvmOverloads constructor(
         canvas.restore()
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
+    override fun onTouch(event: MotionEvent): Boolean {
         if (velocityTracker == null) {
             velocityTracker = android.view.VelocityTracker.obtain()
         }
@@ -760,8 +747,7 @@ class TraditionalClipboardView @JvmOverloads constructor(
         return true
     }
 
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
+    override fun onDetached() {
         commitAllPendingDeletes()
         undoHandler.removeCallbacksAndMessages(null)
     }

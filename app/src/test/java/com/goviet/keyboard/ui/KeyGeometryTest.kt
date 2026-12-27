@@ -140,7 +140,7 @@ class KeyGeometryTest {
             keyCount = 6,
             weights = weights
         )
-        val commaWidth = BottomBarSpec.COMMA * unit
+        val commaWidth = weights[1] * unit
         assertEquals(35.43f, commaWidth, 0.01f)
         assertTrue(commaWidth < KeyGeometry.MIN_TOUCH_DP)
     }

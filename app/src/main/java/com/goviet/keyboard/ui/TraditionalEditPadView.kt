@@ -1,25 +1,15 @@
 package com.goviet.keyboard.ui
 
-import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.Typeface
-import android.os.Handler
-import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
-import android.util.AttributeSet
-import com.goviet.R
 import com.goviet.keyboard.util.IconDrawer
 
 import com.goviet.core.density
 
-class TraditionalEditPadView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
-) : BaseKeyGridView(context, attrs, defStyleAttr) {
+class TraditionalEditPadView(host: View) : BaseKeyGridView(host) {
 
     // Properties passed from Compose
     var isSelecting: Boolean = false
@@ -92,8 +82,7 @@ class TraditionalEditPadView @JvmOverloads constructor(
         allKeys.addAll(rightKeys)
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
+    override fun onSizeChanged(w: Int, h: Int) {
         setupKeysAndCoordinates()
     }
 
@@ -157,14 +146,7 @@ class TraditionalEditPadView @JvmOverloads constructor(
         }
     }
 
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-
-        // Draw panel background color
-        paint.color = panelBgColor
-        paint.style = Paint.Style.FILL
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
-
+    override fun draw(canvas: Canvas) {
         // Draw center dpad container card boundary background
         val leftX = padding
         val totalWeight = 4.0f
@@ -272,7 +254,7 @@ class TraditionalEditPadView @JvmOverloads constructor(
         }
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
+    override fun onTouch(event: MotionEvent): Boolean {
         val action = event.actionMasked
         val x = event.x
         val y = event.y
@@ -333,8 +315,7 @@ class TraditionalEditPadView @JvmOverloads constructor(
         return true
     }
 
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
+    override fun onDetached() {
         keyRepeatHandler.stop()
     }
 

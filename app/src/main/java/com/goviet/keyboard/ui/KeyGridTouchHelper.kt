@@ -28,29 +28,30 @@ class KeyGridCell(
  * Walks the keys of a panel that draws itself, so a screen reader has keys to
  * land on.
  *
- * Every panel here is a [View] with a [android.graphics.Canvas] in onDraw and
- * nothing else: no child views, no nodes. A screen reader sees one rectangle
- * per panel, so the emoji, the symbols and the numeric pad are all unreachable
- * and the only way to press one is to guess where it is by touch. This turns
- * the keys a panel already knows how to draw into nodes — one per key, labelled
- * with what the key shows, activating what the key does.
+ * A scene in [KeyboardCanvasView] is drawn on a [android.graphics.Canvas] with
+ * no child views, so a screen reader sees one rectangle for the whole keyboard
+ * and the emoji, the symbols and the numeric pad are all unreachable without
+ * guessing where a key is by touch. This turns the keys a scene already knows
+ * how to draw into nodes — one per key, labelled with what the key shows,
+ * activating what the key does.
  *
  * The cell list is asked for on every call rather than held here, because the
  * panels are not static: scrolling moves a symbol cell, switching tabs replaces
  * it, and a cell list that went stale would send a screen reader to a key that
  * is no longer there. A node is its index in that list, so the index only has
- * to hold still while a screen reader is walking one panel, and a panel calls
+ * to hold still while a screen reader is walking one panel, and a scene calls
  * [invalidateRoot] whenever it changes what it draws.
  *
- * The panel forwards hover events to [dispatchHoverEvent] and calls [attach]:
+ * The scene attaches its helper when its panel becomes active, and the host
+ * canvas forwards hover events to [dispatchHoverEvent]:
  *
  * ```
- * private val accessibility = KeyGridTouchHelper(this) { accessibilityCells() }
+ * private val accessibility = KeyGridTouchHelper(host) { accessibilityCells() }
  *
- * init { accessibility.attach() }
+ * override fun attachAccessibility() { accessibility.attach() }
  *
  * override fun dispatchHoverEvent(event: MotionEvent): Boolean =
- *     accessibility.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+ *     accessibility.dispatchHoverEvent(event)
  * ```
  */
 class KeyGridTouchHelper(

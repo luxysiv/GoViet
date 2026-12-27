@@ -7,7 +7,6 @@ import com.goviet.R
 import com.goviet.core.density
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,24 +30,19 @@ class KeyGridAccessibilityTest {
 
     private val context: Context get() = RuntimeEnvironment.getApplication()
 
-    private fun <T : View> layOut(view: T, widthDp: Float = 360f, heightDp: Float = 255f): T {
-        val widthPx = (widthDp * context.density).toInt()
-        val heightPx = (heightDp * context.density).toInt()
-        view.measure(
-            View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY)
-        )
-        view.layout(0, 0, widthPx, heightPx)
+    private fun <T : BaseKeyGridView> layOut(view: T, widthDp: Float = 360f, heightDp: Float = 255f): T {
+        val density = context.density
+        view.resize((widthDp * density).toInt(), (heightDp * density).toInt())
         return view
     }
 
-    private fun pad(): TraditionalTpadView = layOut(TraditionalTpadView(context))
+    private fun pad(): TraditionalTpadView = layOut(TraditionalTpadView(View(context)))
 
     private fun symbols(list: List<String>): SymbolsPickerGridView =
-        layOut(SymbolsPickerGridView(context).apply { symbolsList = list })
+        layOut(SymbolsPickerGridView(View(context)).apply { symbolsList = list })
 
     private fun emoji(list: List<String>): TraditionalEmojiView =
-        layOut(TraditionalEmojiView(context).apply { emojisList = list })
+        layOut(TraditionalEmojiView(View(context)).apply { emojisList = list })
 
     private fun cellLabelled(cells: List<KeyGridCell>, label: String): KeyGridCell =
         cells.firstOrNull { it.description.toString() == label }
@@ -286,7 +280,7 @@ class KeyGridAccessibilityTest {
 
     private data class Panel(
         val name: String,
-        val view: View,
+        val view: BaseKeyGridView,
         val cells: List<KeyGridCell>
     )
 }
